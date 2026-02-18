@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva - Bicho Solto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .bg-brand {
+            background-color: #5a3e85;
+            color: white;
+        }
+
+        .text-brand {
+            color: #5a3e85;
+        }
+
+        .card-reserva {
+            border-radius: 25px;
+            border: none;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 50px;
+            padding: 12px 20px;
+        }
+
+        .btn-pagamento {
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 15px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .btn-pagamento:hover {
+            border-color: #9ACD32;
+            background: #f9fff0;
+        }
+
+        .btn-pagamento.active {
+            border-color: #5a3e85;
+            background: #f3eefc;
+            color: #5a3e85;
+            font-weight: bold;
+        }
+
+        .card-horario {
+            background: #e3f2fd;
+            color: #052c65;
+            border: none;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-light bg-white mb-4 shadow-sm">
+        <div class="container">
+            <a class="btn btn-outline-secondary rounded-pill" href="perfil.html"><i class="bi bi-arrow-left"></i>
+                Voltar</a>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+
+                <div class="card card-horario mb-4 p-3 shadow-sm">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-white p-3 rounded-circle text-primary"><i class="bi bi-clock-history h4 m-0"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Horários do Hotel</h6>
+                            <div class="small">
+                                <span class="d-block"><i class="bi bi-box-arrow-in-right"></i>
+                                    <strong>Check-in:</strong> 14:00 às 18:00</span>
+                                <span class="d-block"><i class="bi bi-box-arrow-left"></i> <strong>Check-out:</strong>
+                                    08:00 às 12:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="formReserva">
+                    <div class="card card-reserva mb-4">
+                        <div class="bg-brand p-4 text-center">
+                            <h3 class="fw-bold mb-0">Dados da Estadia </h3>
+                        </div>
+                        <div class="card-body p-4">
+
+                            <div class="mb-3">
+                                <label class="ms-2 small text-muted">Tutor</label>
+                                <input type="text" id="nomeTutor" class="form-control" required readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="ms-2 small text-muted">Qual pet será hospedado?</label>
+                                <select id="nomePet" class="form-select" required>
+                                    <option value="" disabled selected>Carregando seus pets...</option>
+                                </select>
+                                <div id="avisoSemPet" class="form-text text-danger d-none">Você não tem pets
+                                    cadastrados. Volte ao seu perfil.</div>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="ms-2 small text-muted">Entrada</label>
+                                    <input type="date" id="dataEntrada" class="form-control" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="ms-2 small text-muted">Saída</label>
+                                    <input type="date" id="dataSaida" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="fw-bold text-brand ms-2">
+                                    Pacote</label>
+                                <select id="selecaoPlano" class="form-select fw-bold text-secondary">
+                                    <option value="Basico" data-preco="60">🦴 Básico - R$ 60/dia</option>
+                                    <option value="Conforto" data-preco="80" selected>⭐ Conforto - R$ 80/dia</option>
+                                    <option value="VIP" data-preco="120">👑 VIP - R$ 120/dia</option>
+                                </select>
+                            </div>
+
+                            <div
+                                class="alert alert-success d-flex justify-content-between align-items-center rounded-4">
+                                <span class="small fw-bold">TOTAL ESTIMADO</span>
+                                <h2 id="totalDisplay" class="fw-bold mb-0">R$ 0,00</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-reserva mb-4">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold text-brand mb-3"><i class="bi bi-wallet2"></i> Pagamento</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-6">
+                                    <div class="btn-pagamento active" onclick="selecionarPagamento('pix')" id="btnPix">
+                                        <i class="bi bi-qr-code-scan me-2"></i> PIX
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="btn-pagamento" onclick="selecionarPagamento('cartao')" id="btnCartao"><i
+                                            class="bi bi-credit-card me-2"></i> Cartão</div>
+                                </div>
+                            </div>
+
+                            <div id="areaPix" class="text-center bg-light p-4 rounded-4 border border-dashed">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg"
+                                    width="150" class="mb-3 opacity-50">
+                                <p class="small text-muted mb-1">Escaneie o QR Code para pagar</p>
+                                <strong class="text-brand fs-5">Chave: pix@bichosolto.com</strong>
+                            </div>
+
+                            <div id="areaCartao" class="d-none">
+                                <div class="mb-3">
+                                    <label class="small text-muted ms-2">Número do Cartão</label>
+                                    <input type="tel" id="cartaoNumero" class="form-control"
+                                        placeholder="0000 0000 0000 0000" maxlength="19" oninput="mascaraCartao(this)">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="small text-muted ms-2">Nome Impresso</label>
+                                    <input type="text" id="cartaoNome" class="form-control"
+                                        placeholder="Igual ao cartão" oninput="validarNomeCartao(this)">
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="small text-muted ms-2">Validade</label>
+                                        <input type="tel" id="cartaoValidade" class="form-control" placeholder="MM/AA"
+                                            maxlength="5" oninput="mascaraValidade(this)">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="small text-muted ms-2">CVV</label>
+                                        <input type="tel" id="cartaoCVV" class="form-control" placeholder="123"
+                                            maxlength="4" oninput="mascaraCVV(this)">
+                                    </div>
+                                </div>
+                                <select id="parcelasCartao" class="form-select">
+                                    <option>Selecione as datas...</option>
+                                </select>
+                            </div>
+
+                            <div class="alert alert-danger border-0 shadow-sm rounded-4 mt-4 mb-2">
+                                <div class="d-flex gap-3">
+                                    <div class="fs-1"><i class="bi bi-shield-exclamation"></i></div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Regra de Ouro da Saúde</h6>
+                                        <p class="small mb-2 opacity-75">
+                                            Para a segurança de todos, é <strong>obrigatório</strong> apresentar a
+                                            carteira de vacinação (V10/V8 e Antirrábica) atualizada no check-in.
+                                        </p>
+                                        <p class="small fw-bold mb-2">
+                                            Pets com vacinas vencidas terão a estadia negada sem reembolso integral.
+                                        </p>
+
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="aceiteVacina" required>
+                                            <label class="form-check-label small fw-bold" for="aceiteVacina">
+                                                Li, concordo e levarei a carteirinha.
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnReservar"
+                                class="btn btn-warning text-white fw-bold py-3 rounded-pill shadow w-100 mt-3">FINALIZAR
+                                RESERVA</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD_W1IqVS3djCwGNaybuIQr7bQpx4PIoDo",
+            authDomain: "bicho-solto-e8c1c.firebaseapp.com",
+            projectId: "bicho-solto-e8c1c",
+            storageBucket: "bicho-solto-e8c1c.firebasestorage.app",
+            messagingSenderId: "266084606500",
+            appId: "1:266084606500:web:d5de56047d2dcde450aeb1"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        let metodoPagamento = "PIX";
+
+        // MÁSCARAS
+        window.mascaraCartao = function (input) {
+            let v = input.value.replace(/\D/g, "");
+            v = v.replace(/(\d{4})/g, "$1 ").trim();
+            input.value = v;
+        }
+        window.mascaraValidade = function (input) {
+            let v = input.value.replace(/\D/g, "");
+            if (v.length >= 2) v = v.replace(/^(\d{2})(\d)/, "$1/$2");
+            input.value = v;
+        }
+        window.mascaraCVV = function (input) { input.value = input.value.replace(/\D/g, ""); }
+        window.validarNomeCartao = function (input) { input.value = input.value.replace(/[^a-zA-Z\s]/g, "").toUpperCase(); }
+
+        // CARREGAMENTO
+        document.addEventListener("DOMContentLoaded", async () => {
+            const nome = localStorage.getItem("usuarioNome");
+            if (!nome) window.location.href = "login.html";
+            document.getElementById("nomeTutor").value = nome;
+
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById("dataEntrada").min = hoje;
+            document.getElementById("dataSaida").min = hoje;
+
+            const qUser = query(collection(db, "clientes"), where("nome", "==", nome));
+            const snapUser = await getDocs(qUser);
+            if (!snapUser.empty) carregarMeusPets(snapUser.docs[0].data().email);
+        });
+
+        async function carregarMeusPets(email) {
+            const select = document.getElementById("nomePet");
+            select.innerHTML = "<option value='' disabled selected>Selecione seu pet...</option>";
+            const qPets = query(collection(db, "pets"), where("dono_email", "==", email));
+            const snapPets = await getDocs(qPets);
+            if (snapPets.empty) {
+                document.getElementById("avisoSemPet").classList.remove("d-none");
+                select.disabled = true;
+            } else {
+                snapPets.forEach(doc => {
+                    const p = doc.data();
+                    let opt = document.createElement("option"); opt.value = p.nome; opt.text = `${p.nome} (${p.especie})`; select.appendChild(opt);
+                });
+            }
+        }
+
+        window.selecionarPagamento = function (tipo) {
+            metodoPagamento = tipo === 'pix' ? 'PIX' : 'Cartão de Crédito';
+            if (tipo === 'pix') {
+                document.getElementById('btnPix').classList.add('active'); document.getElementById('btnCartao').classList.remove('active');
+                document.getElementById('areaPix').classList.remove('d-none'); document.getElementById('areaCartao').classList.add('d-none');
+            } else {
+                document.getElementById('btnCartao').classList.add('active'); document.getElementById('btnPix').classList.remove('active');
+                document.getElementById('areaCartao').classList.remove('d-none'); document.getElementById('areaPix').classList.add('d-none');
+            }
+        }
+
+        function calcularTotal() {
+            const entrada = document.getElementById("dataEntrada").value;
+            const saida = document.getElementById("dataSaida").value;
+            const select = document.getElementById("selecaoPlano");
+            const preco = parseFloat(select.options[select.selectedIndex].getAttribute("data-preco"));
+
+            if (entrada && saida) {
+                const diff = new Date(saida) - new Date(entrada);
+                const dias = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                if (dias > 0) {
+                    const total = dias * preco;
+                    document.getElementById("totalDisplay").innerText = total.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' });
+                    atualizarParcelas(total);
+                    return;
+                }
+            }
+            document.getElementById("totalDisplay").innerText = "R$ 0,00";
+        }
+
+        function atualizarParcelas(total) {
+            const sel = document.getElementById("parcelasCartao"); sel.innerHTML = "";
+            sel.innerHTML += `<option value="1x">1x de ${total.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' })}</option>`;
+            for (let i = 2; i <= 6; i++) {
+                if ((total / i) >= 30) sel.innerHTML += `<option value="${i}x">${i}x de ${(total / i).toLocaleString('pt-br', { style: 'currency', currency: 'BRL' })}</option>`;
+            }
+        }
+        document.getElementById("dataEntrada").addEventListener("change", calcularTotal);
+        document.getElementById("dataSaida").addEventListener("change", calcularTotal);
+        document.getElementById("selecaoPlano").addEventListener("change", calcularTotal);
+
+
+        document.getElementById("formReserva").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!document.getElementById("aceiteVacina").checked) return Swal.fire('Atenção', 'Aceite os termos da vacina.', 'warning');
+
+            let detalhesPagamento = metodoPagamento;
+            let transacaoId = "";
+
+            if (metodoPagamento === 'Cartão de Crédito') {
+                const num = document.getElementById("cartaoNumero").value;
+                const nome = document.getElementById("cartaoNome").value;
+                const val = document.getElementById("cartaoValidade").value;
+                const cvv = document.getElementById("cartaoCVV").value;
+                const parc = document.getElementById("parcelasCartao").value;
+
+                if (num.length < 19) return Swal.fire('Erro no Cartão', 'Número do cartão inválido ou incompleto.', 'error');
+                if (nome.length < 3) return Swal.fire('Erro no Cartão', 'Nome incompleto.', 'error');
+                if (val.length < 5) return Swal.fire('Erro no Cartão', 'Validade inválida.', 'error');
+                if (cvv.length < 3) return Swal.fire('Erro no Cartão', 'CVV incorreto.', 'error');
+
+                const finalCartao = num.slice(-4);
+                detalhesPagamento = `Cartão Final ${finalCartao} (${parc})`;
+                transacaoId = "TX" + Math.floor(Math.random() * 1000000);
+            } else {
+                transacaoId = "PIX" + Math.floor(Math.random() * 1000000);
+            }
+
+            const btn = document.getElementById("btnReservar");
+            btn.disabled = true; btn.innerText = "Autorizando Pagamento...";
+
+            // Simula delay do banco
+            setTimeout(async () => {
+                try {
+                    await addDoc(collection(db, "reservas"), {
+                        tutor: document.getElementById("nomeTutor").value,
+                        pet: document.getElementById("nomePet").value,
+                        checkin: document.getElementById("dataEntrada").value,
+                        checkout: document.getElementById("dataSaida").value,
+                        plano: document.getElementById("selecaoPlano").value,
+                        valor: document.getElementById("totalDisplay").innerText,
+
+                        // Envia os dados para o Admin
+                        pagamento: detalhesPagamento,
+                        transacao_id: transacaoId,
+
+                        status: "Pendente",
+                        dataCriacao: new Date()
+                    });
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Pagamento Aprovado!',
+                        text: `Sua reserva foi enviada. Código da transação: ${transacaoId}`,
+                        confirmButtonText: 'Ver Minhas Reservas'
+                    }).then(() => {
+                        window.location.href = "perfil.html";
+                    });
+
+                } catch (e) { console.error(e); Swal.fire('Erro', 'Falha ao reservar.', 'error'); btn.disabled = false; }
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>
